@@ -1,92 +1,46 @@
-// import './App.css'
-// import { useState } from 'react'
-
-// const MyTask = ({task}) =>{
-//   return(
-//     <li>{task.title}</li>
-//   )
-// }
-
-// const App = () => {
-//       // STATE: data that, when changed, makes React re-render
-//   const [tasks, setTasks] = useState([
-//     { id: 1, title: "Learn JS", done: true },
-//     { id: 2, title: "Learn React", done: false },
-//   ]);
-
-
-//    console.log("Tasks:", tasks)
-
-//   return (
-//      <div>
-//       <h1>TaskFlow</h1>
-//       {tasks.length === 0 && <p>No tasks to show</p>}
-//       <ul>
-//        {tasks.map((task) => {
-//         return(
-//         <MyTask
-//            key={task.id}
-//            task={task}
-//         />)
-//        })}
-//       </ul>
-//     </div>
-//   )
-// }
-
-// export default App
-
-
-
-
 import { useState } from "react";
 
 function TaskItem({ task, onToggle, onDelete }) {
   return (
-    <div className="flex items-center justify-between border p-3 rounded-lg mb-2">
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-4 mb-3 hover:border-yellow-500/50 transition">
 
-      <div className="flex items-center gap-3">
-
-        {/* Toggle task completion */}
+      <div className="flex items-center gap-3 min-w-0">
         <input
           type="checkbox"
           checked={task.done}
           onChange={() => onToggle(task.id)}
+          className="h-5 w-5 shrink-0 accent-yellow-400 cursor-pointer"
         />
 
-        {/* Access task title */}
-        <span className={task.done ? "line-through text-gray-400" : ""}>
+        <span
+          className={`break-words text-sm sm:text-base ${
+            task.done
+              ? "line-through text-zinc-500"
+              : "text-zinc-100"
+          }`}
+        >
           {task.title}
         </span>
-
       </div>
 
-      {/* Delete task */}
       <button
         onClick={() => onDelete(task.id)}
-        className="text-red-500"
+        className="shrink-0 rounded-lg px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 hover:text-red-300 transition"
       >
         Delete
       </button>
-
     </div>
   );
 }
 
-
-const App = () =>  {
-
-  // STATE: Store tasks
+const App = () => {
   const [tasks, setTasks] = useState([
     { id: 1, title: "Learn JavaScript", done: true },
     { id: 2, title: "Learn React", done: false },
   ]);
 
-  // STATE: Store input value
   const [newTask, setNewTask] = useState("");
 
-
-  // FUNCTION 1: Add task
   const addTask = (e) => {
     e.preventDefault();
 
@@ -94,17 +48,14 @@ const App = () =>  {
 
     const task = {
       id: Date.now(),
-      title: newTask,
+      title: newTask.trim(),
       done: false,
     };
 
     setTasks((prev) => [...prev, task]);
-
     setNewTask("");
   };
 
-
-  // FUNCTION 2: Toggle task
   const toggleTask = (id) => {
     setTasks((prevTasks) =>
       prevTasks.map((task) =>
@@ -115,73 +66,115 @@ const App = () =>  {
     );
   };
 
-
-  // FUNCTION 3: Delete task
   const deleteTask = (id) => {
     setTasks((prevTasks) =>
       prevTasks.filter((task) => task.id !== id)
     );
   };
 
+  const completedTasks = tasks.filter((task) => task.done).length;
 
   return (
-    <div className="max-w-xl mx-auto mt-10 p-5">
+    <div className="min-h-screen bg-zinc-950 px-4 py-10 text-white">
 
-      <h1 className="text-2xl font-bold mb-5">
-        My Task Manager
-      </h1>
+      <div className="mx-auto max-w-xl">
 
-      {/* ADD TASK FORM */}
-      <form  onSubmit={addTask}  className="flex gap-2 mb-5">
-       
-        <input 
-        type = "text"
-        placeholder="Enter a new task"
-        value={newTask}
-        onChange={(e) => setNewTask(e.target.value)}
-        className="border rounded p-2 flex-1"
-      />
-        <button
-          type="submit"
-          className="bg-blue-600 text-white px-4 rounded"
+        {/* HEADER */}
+        <header className="mb-8">
+          <p className="mb-2 text-sm font-semibold tracking-widest text-yellow-400 uppercase">
+            Stay focused. Keep moving.
+          </p>
+
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+            Task<span className="text-yellow-400">Flow.</span>
+          </h1>
+
+          <p className="mt-3 text-sm text-zinc-400">
+            Organize your day, one task at a time.
+          </p>
+        </header>
+
+        {/* TASK SUMMARY */}
+        <div className="mb-6 grid grid-cols-2 gap-3">
+
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
+            <p className="text-sm text-zinc-400">Total Tasks</p>
+            <p className="mt-1 text-3xl font-bold text-yellow-400">
+              {tasks.length}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
+            <p className="text-sm text-zinc-400">Completed</p>
+            <p className="mt-1 text-3xl font-bold text-yellow-400">
+              {completedTasks}
+            </p>
+          </div>
+
+        </div>
+
+        {/* ADD TASK */}
+        <form
+          onSubmit={addTask}
+          className="mb-8 flex gap-2 rounded-2xl border border-zinc-800 bg-zinc-900 p-2"
         >
-          Add
-        </button>
+          <input
+            type="text"
+            placeholder="What needs to be done?"
+            value={newTask}
+            onChange={(e) => setNewTask(e.target.value)}
+            className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-white outline-none placeholder:text-zinc-500"
+          />
 
-      </form>
+          <button
+            type="submit"
+            className="rounded-xl bg-yellow-400 px-5 py-2 font-semibold text-zinc-950 transition hover:bg-yellow-300 active:scale-95"
+          >
+            + Add
+          </button>
+        </form>
 
+        {/* TASK LIST */}
+        <div>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Your Tasks</h2>
 
-      {/* DISPLAY TASKS */}
-      <div>
+            <span className="rounded-full bg-yellow-400/10 px-3 py-1 text-xs font-medium text-yellow-400">
+              {completedTasks} / {tasks.length} done
+            </span>
+          </div>
 
-        {tasks.length === 0 ? (
-          <p className="text-gray-500">No tasks available.</p>
-        ) : (
+          {tasks.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/50 px-4 py-10 text-center">
+              <p className="text-2xl">✨</p>
+              <p className="mt-3 font-medium text-zinc-300">
+                All clear!
+              </p>
+              <p className="mt-1 text-sm text-zinc-500">
+                Add a task to get started.
+              </p>
+            </div>
+          ) : (
+            tasks.map((task) => (
+              <TaskItem
+                key={task.id}
+                task={task}
+                onToggle={toggleTask}
+                onDelete={deleteTask}
+              />
+            ))
+          )}
+        </div>
 
-          tasks.map((task) => (
-
-            <TaskItem
-              key={task.id}
-              task={task}
-              onToggle={toggleTask}
-              onDelete={deleteTask}
-            />
-
-          ))
-
-        )}
+        {/* FOOTER */}
+        <p className="mt-8 text-center text-xs text-zinc-600">
+          Small steps. Big progress.
+        </p>
 
       </div>
-
-
-      {/* TASK COUNT */}
-      <p className="mt-4 text-gray-600">
-        Total Tasks: {tasks.length}
-      </p>
-
     </div>
   );
-}
-
+};
 
 export default App;
+
